@@ -48,6 +48,7 @@ vim.opt.splitbelow = true
 --  and `:help 'listchars'`
 vim.opt.list = true
 vim.opt.listchars = { tab = '» ', trail = '·', nbsp = '␣' }
+vim.opt.tabstop = 4
 
 -- Preview substitutions live, as you type!
 vim.opt.inccommand = 'split'
@@ -241,7 +242,7 @@ local plugins = {
   {
     src = gh 'neovim/nvim-lspconfig',
     setup = function()
-      local lsp_list = { 'lua_ls', 'rust_analyzer', 'clangd' }
+      local lsp_list = { 'lua_ls', 'rust_analyzer', 'clangd', 'pyright' }
       for _, lsp in ipairs(lsp_list) do
         vim.lsp.config(lsp, {
           capabilities = require('cmp_nvim_lsp').default_capabilities(),
@@ -262,6 +263,7 @@ local plugins = {
           lua = { 'stylua' },
           rust = { 'rustfmt' },
           cpp = { 'clang-format' },
+          toml = { 'taplo' },
         },
       }
     end,
@@ -269,18 +271,18 @@ local plugins = {
   {
     src = gh 'mfussenegger/nvim-lint',
     setup = function()
-      local lint_augroup = vim.api.nvim_create_augroup('lint', { clear = true })
-      vim.api.nvim_create_autocmd({ 'BufEnter', 'BufWritePost', 'InsertLeave' }, {
-        group = lint_augroup,
-        callback = function()
-          -- Only run the linter in buffers that you can modify in order to
-          -- avoid superfluous noise, notably within the handy LSP pop-ups that
-          -- describe the hovered symbol using Markdown.
-          if vim.opt_local.modifiable:get() then
-            require('lint').try_lint()
-          end
-        end,
-      })
+      -- local lint_augroup = vim.api.nvim_create_augroup('lint', { clear = true })
+      -- vim.api.nvim_create_autocmd({ 'BufEnter', 'BufWritePost', 'InsertLeave' }, {
+      --   group = lint_augroup,
+      --   callback = function()
+      --     -- Only run the linter in buffers that you can modify in order to
+      --     -- avoid superfluous noise, notably within the handy LSP pop-ups that
+      --     -- describe the hovered symbol using Markdown.
+      --     if vim.opt_local.modifiable:get() then
+      --       require('lint').try_lint()
+      --     end
+      --   end,
+      -- })
     end,
   },
   {
@@ -316,7 +318,11 @@ local plugins = {
   },
   {
     src = gh 'nvim-treesitter/nvim-treesitter-context',
-    setup = function() end,
+    setup = function()
+      require('treesitter-context').setup {
+        enable = false,
+      }
+    end,
   },
   {
     src = gh 'rebelot/kanagawa.nvim',
@@ -335,7 +341,7 @@ local plugins = {
         styles = {
           bold = true,
           italic = false,
-          transparency = true,
+          transparency = false,
         },
       }
       vim.cmd 'colorscheme rose-pine'

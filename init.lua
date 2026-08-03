@@ -344,8 +344,19 @@ local plugins = {
           transparency = false,
         },
       }
-      vim.cmd 'colorscheme rose-pine'
     end,
+  },
+  {
+    src = gh 'savq/melange-nvim',
+    setup = function() end,
+  },
+  {
+    src = gh 'dchinmay2/alabaster.nvim',
+    setup = function() end,
+  },
+  {
+    src = gh 'oskarnurm/koda.nvim',
+    setup = function() end,
   },
   {
     src = gh 'webhooked/kanso.nvim',
@@ -553,6 +564,16 @@ end, plugins))
 for _, plugin in ipairs(plugins) do
   _ = plugin.setup and plugin.setup()
 end
+
+local current_hour = tonumber(os.date '%H')
+
+if current_hour >= 11 and current_hour < 18 then
+  vim.o.background = 'light'
+else
+  vim.o.background = 'dark'
+end
+
+vim.cmd.colorscheme 'melange'
 
 -- Enable some additional cool things when lsp is attached
 vim.api.nvim_create_autocmd('LspAttach', {

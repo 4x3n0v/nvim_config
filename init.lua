@@ -248,6 +248,31 @@ local plugins = {
           capabilities = require('cmp_nvim_lsp').default_capabilities(),
         })
       end
+      vim.lsp.config('rust_analyzer', {
+        settings = {
+          ['rust-analyzer'] = {
+            cargo = {
+              features = 'all',
+              -- allTargets = true,
+              buildScripts = {
+                enable = true,
+              },
+            },
+            check = {
+              -- allTargets = true,
+            },
+            imports = {
+              granularity = {
+                enforce = true,
+                group = 'crate',
+              },
+            },
+            procMacro = {
+              enable = true,
+            },
+          },
+        },
+      })
       vim.lsp.enable(lsp_list)
     end,
   },
@@ -416,6 +441,7 @@ local plugins = {
       vim.keymap.set('n', '<leader>sk', builtin.keymaps, { desc = '[S]earch [K]eymaps' })
       vim.keymap.set('n', '<leader>ss', builtin.builtin, { desc = '[S]earch [S]elect Telescope' })
       vim.keymap.set('n', '<leader><leader>', builtin.buffers, { desc = 'Telescope buffers' })
+      vim.keymap.set('n', '<leader>ds', builtin.lsp_document_symbols, { desc = '[D]ocument [S]ymbols' })
 
       vim.keymap.set('n', '<leader>sa', function()
         require('telescope').extensions.live_grep_args.live_grep_args()
@@ -467,6 +493,17 @@ local plugins = {
     setup = function()
       require('mini.ai').setup { n_lines = 500 }
       require('mini.surround').setup()
+      require('mini.tabline').setup {
+        format = function(buf_id, label)
+          local suffix = vim.bo[buf_id].modified and '[+] ' or ''
+          return MiniTabline.default_format(buf_id, label) .. suffix
+        end,
+      }
+      require('mini.bufremove').setup()
+      vim.keymap.set('n', '<leader>bd', function()
+        -- 0 means current buffer, false means don't force it if unsaved
+        require('mini.bufremove').delete(0, false)
+      end, { desc = 'Delete buffer safely' })
       local statusline = require 'mini.statusline'
       statusline.setup {
         use_icons = vim.g.have_nerd_font,
@@ -642,6 +679,19 @@ vim.diagnostic.config {
     current_line = true,
   },
 }
+
+local unnamed_group = vim.api.nvim_create_augroup('HideUnnamedBuffers', { clear = true })
+vim.api.nvim_create_autocmd({ 'VimEnter' }, {
+  group = unnamed_group,
+  callback = function()
+    local buf = vim.api.nvim_get_current_buf()
+    local ft = vim.bo[buf].filetype
+
+    if ft == '' then
+      vim.bo[buf].buflisted = false
+    end
+  end,
+})
 
 -- The line beneath this is called `modeline`. See `:help modeline`
 -- vim: ts=2 sts=2 sw=2 et
